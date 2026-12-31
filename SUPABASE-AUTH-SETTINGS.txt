@@ -1,0 +1,24 @@
+LABEL CHECK — FIX THE CONFIRMATION EMAIL REDIRECT
+
+Your current frontend sends emailRedirectTo to this published site:
+https://deathzone3002.github.io/Label_check/
+
+If clicking the email still opens http://localhost:3000, the remaining redirect is coming from your Supabase Auth URL Configuration or your customized email template. Frontend code cannot override a hard-coded Site URL in the email template.
+
+A. Supabase Dashboard → Authentication → URL Configuration
+1. Set Site URL to: https://deathzone3002.github.io/Label_check/
+2. Add this exact URL to Redirect URLs: https://deathzone3002.github.io/Label_check/
+3. Also add this wildcard entry if the dashboard accepts it: https://deathzone3002.github.io/Label_check/**
+4. Remove http://localhost:3000 from Site URL. It may remain as a development Redirect URL only if you deliberately want local testing; it must not be the Site URL for production.
+5. Save changes.
+
+B. Supabase Dashboard → Authentication → Email Templates → Confirm signup
+The confirmation button must use {{ .ConfirmationURL }}. Do not hard-code localhost or {{ .SiteURL }} into the confirmation button URL. Replace the template body with the file SUPABASE-CONFIRM-SIGNUP-TEMPLATE.html if needed.
+
+C. Re-test
+1. Deploy the new index.html to the root of Deathzone3002/Label_check on the main branch.
+2. Open https://deathzone3002.github.io/Label_check/ (not localhost).
+3. Register using an email address you control.
+4. Open the newest confirmation email and inspect the link destination before clicking. It should route back to the GitHub Pages site after Supabase verifies the token.
+
+Note: Supabase may first open a link on https://epdxwjosrkohnfmhbhyk.supabase.co/auth/v1/verify. That is normal. The final destination after verification must be the GitHub Pages URL above, never localhost:3000.
